@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Cart — Serene Retreats</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Roboto:ital,wght@0,300;0,400;0,700;1,300&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg1:#e6f7ea; /* pale mint */
+      --bg2:#dff3dc;
+      --accent:#2f7a63; /* deep green */
+      --muted:#6b8b7a;
+      --card-w:1000px;
+      --glass: rgba(255,255,255,0.6);
+    }
+    *{box-sizing:border-box}
+    body{min-height:100vh;margin:0;font-family:Roboto,system-ui,Arial;color:var(--accent);background:linear-gradient(180deg,var(--bg1),var(--bg2));display:flex;align-items:center;justify-content:center;padding:28px}
+
+    .page{width:100%;max-width:var(--card-w);background:linear-gradient(180deg,rgba(255,255,255,0.65),rgba(255,255,255,0.45));border-radius:18px;padding:28px;box-shadow:0 30px 60px rgba(0,0,0,0.12)}
+
+    .header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+    .logo{display:flex;align-items:center;gap:14px}
+    .flower{width:34px;height:34px;background:var(--accent);border-radius:50%;box-shadow:0 8px 24px rgba(47,122,99,0.12)}
+    .brand{font-family:'Playfair Display', serif;font-size:28px;line-height:1;color:var(--accent);letter-spacing:1px}
+
+    .content{display:flex;gap:28px}
+    .cart-list{flex:1;background:transparent;border-radius:12px;padding:12px}
+    .cart-item{display:flex;gap:14px;align-items:center;padding:12px;border-radius:12px;background:rgba(255,255,255,0.72);box-shadow:0 8px 24px rgba(16,28,20,0.04);margin-bottom:12px}
+    .thumb{width:120px;height:80px;border-radius:10px;background-size:cover;background-position:center;flex:0 0 auto}
+    .info{flex:1}
+    .info h3{margin:0;font-size:16px}
+    .info p{margin:6px 0 0;color:var(--muted);font-size:13px}
+    .controls{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+    .qty{display:inline-flex;align-items:center;border-radius:999px;background:#f3faf4;border:1px solid rgba(47,122,99,0.06);overflow:hidden}
+    .qty button{border:0;background:transparent;padding:8px 10px;cursor:pointer;color:var(--accent);font-weight:700}
+    .qty span{display:inline-block;padding:6px 12px;font-weight:700}
+    .price{font-weight:800;color:var(--accent);font-size:16px}
+
+    .summary{width:320px;padding:18px;border-radius:12px;background:linear-gradient(180deg,rgba(255,255,255,0.85),rgba(255,255,255,0.75));box-shadow:0 6px 20px rgba(16,28,20,0.04)}
+    .summary h4{margin:0 0 12px}
+    .line{display:flex;justify-content:space-between;margin:8px 0;color:var(--muted)}
+    .total{display:flex;justify-content:space-between;margin-top:18px;font-weight:900;font-size:20px}
+    .actions{display:flex;flex-direction:column;gap:10px;margin-top:18px}
+    .btn{padding:12px 14px;border-radius:10px;border:0;cursor:pointer;font-weight:700}
+    .btn.ghost{background:transparent;border:2px solid rgba(47,122,99,0.12);color:var(--accent)}
+    .btn.primary{background:var(--accent);color:#fff}
+
+    .empty{padding:40px;text-align:center;color:var(--muted)}
+
+    @media (max-width:880px){.content{flex-direction:column}.summary{width:100%}}
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="header">
+      <div class="logo">
+        <div class="flower" aria-hidden="true"></div>
+        <div class="brand">serene</div>
+      </div>
+      <div>
+        <a href="uxshop.html" style="text-decoration:none;color:var(--accent);font-weight:700;">&larr; Back to rooms</a>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="cart-list" id="cartList">
+        <!-- cart items injected here -->
+      </div>
+
+      <aside class="summary">
+        <h4>Your Booking</h4>
+        <div class="line"><span>Items</span><span id="itemCount">0</span></div>
+        <div class="line"><span>Subtotal</span><span id="subTotal">$0</span></div>
+        <div class="line"><span>Taxes (10%)</span><span id="taxes">$0</span></div>
+        <div class="line"><span>Service</span><span id="service">$10</span></div>
+        <div class="total"><span>Total</span><span id="grandTotal">$0</span></div>
+
+        <div class="actions">
+          <button class="btn primary" id="checkoutBtn">Proceed to Checkout</button>
+          <button class="btn ghost" id="clearBtn">Clear Cart</button>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    // Cart logic — reads/writes 'cart' in localStorage
+    function loadCart(){
+      try{
+        const raw = localStorage.getItem('cart') || '[]';
+        const arr = JSON.parse(raw);
+        if(!Array.isArray(arr)) return [];
+        // normalize: each item gets qty if missing
+        return arr.map(item => ({...item, qty: item.qty && item.qty>0 ? item.qty : 1}));
+      }catch(e){
+        console.error('Cart parse failed', e);
+        return [];
+      }
+    }
+
+    function saveCart(cart){
+      localStorage.setItem('cart', JSON.stringify(cart));
+    }
+
+    function formatMoney(n){
+      return '$' + Number(n).toFixed(2);
+    }
+
+    function renderCart(){
+      const cart = loadCart();
+      const container = document.getElementById('cartList');
+      container.innerHTML = '';
+
+      if(cart.length === 0){
+        container.innerHTML = '<div class="empty"><strong>Your cart is empty</strong><p>Add rooms from the listings to book a stay.</p></div>';
+        updateSummary(cart);
+        return;
+      }
+
+      cart.forEach((item, idx) => {
+        const el = document.createElement('div');
+        el.className = 'cart-item';
+
+        const thumb = document.createElement('div');
+        thumb.className = 'thumb';
+        thumb.style.backgroundImage = `url('${item.img || ''}')`;
+
+        const info = document.createElement('div');
+        info.className = 'info';
+        info.innerHTML = `<h3>${escapeHtml(item.name || 'Room')}</h3><p>${escapeHtml(item.desc || '').slice(0,120)}</p>`;
+
+        const controls = document.createElement('div');
+        controls.className = 'controls';
+        controls.innerHTML = `
+          <div class="qty">
+            <button data-action="dec" data-idx="${idx}">-</button>
+            <span id="qty-${idx}">${item.qty}</span>
+            <button data-action="inc" data-idx="${idx}">+</button>
+          </div>
+          <div class="price">${formatMoney(item.price * item.qty)}</div>
+          <button class="btn ghost" data-action="remove" data-idx="${idx}">Remove</button>
+        `;
+
+        el.appendChild(thumb);
+        el.appendChild(info);
+        el.appendChild(controls);
+        container.appendChild(el);
+      });
+
+      // attach event listeners
+      container.querySelectorAll('[data-action]').forEach(btn => {
+        btn.addEventListener('click', e => {
+          const action = btn.getAttribute('data-action');
+          const idx = Number(btn.getAttribute('data-idx'));
+          handleAction(action, idx);
+        });
+      });
+
+      updateSummary(cart);
+    }
+
+    function handleAction(action, idx){
+      const cart = loadCart();
+      if(idx < 0 || idx >= cart.length) return;
+      const item = cart[idx];
+      if(action === 'inc') item.qty = (item.qty || 1) + 1;
+      if(action === 'dec') item.qty = Math.max(1, (item.qty || 1) - 1);
+      if(action === 'remove') cart.splice(idx,1);
+      saveCart(cart);
+      renderCart();
+    }
+
+    function updateSummary(cart){
+      const count = cart.reduce((s,i)=>s + (i.qty||1),0);
+      const subtotal = cart.reduce((s,i)=>s + (Number(i.price)||0) * (i.qty||1),0);
+      const taxes = subtotal * 0.10; // 10% tax
+      const service = cart.length ? 10 : 0;
+      const total = subtotal + taxes + service;
+
+      document.getElementById('itemCount').textContent = count;
+      document.getElementById('subTotal').textContent = formatMoney(subtotal);
+      document.getElementById('taxes').textContent = formatMoney(taxes);
+      document.getElementById('service').textContent = formatMoney(service);
+      document.getElementById('grandTotal').textContent = formatMoney(total);
+    }
+
+    function clearCart(){
+      if(!confirm('Clear your cart?')) return;
+      localStorage.removeItem('cart');
+      renderCart();
+    }
+
+   function checkout(){
+  const cart = loadCart();
+  if(cart.length === 0){
+    alert('Your cart is empty');
+    return;
+  }
+  // Redirect to checkout page
+  window.location.href = 'uxcheckout.html';
+}
+
+      // optionally redirect: window.location.href = 'thankyou.html';
+     function escapeHtml(str){
+      return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+    }
+
+    // wire up actions
+    document.getElementById('clearBtn').addEventListener('click', clearCart);
+    document.getElementById('checkoutBtn').addEventListener('click', checkout);
+
+    // initial render
+    renderCart();
+  </script>
+  <a href="ux.html" style="
+  position:fixed;
+  top:20px;
+  right:20px;
+  padding:12px 18px;
+  background:#2f7a63;
+  color:#fff;
+  border-radius:14px;
+  font-weight:700;
+  text-decoration:none;
+  box-shadow:0 10px 22px rgba(0,0,0,0.15);
+  z-index:999;
+">
+  ← Home
+</a>
+</body>
+</html>

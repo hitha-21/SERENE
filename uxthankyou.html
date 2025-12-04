@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Thank You — Serene Retreat</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --mint1:#e6f7ea;
+      --mint2:#dff3dc;
+      --accent:#2f7a63;
+      --muted:#6b8b7a;
+    }
+
+    *{box-sizing:border-box;}
+
+    body{
+      margin:0;
+      font-family:Roboto, Arial;
+      color:var(--accent);
+      background:linear-gradient(180deg,var(--mint1),var(--mint2));
+      text-align:center;
+      padding:40px 20px;
+    }
+
+    .wrap{
+      max-width:650px;
+      margin:60px auto;
+      background:rgba(255,255,255,0.7);
+      padding:32px;
+      border-radius:18px;
+      box-shadow:0 20px 50px rgba(0,0,0,0.1);
+      animation:fadeIn 1s ease;
+    }
+
+    @keyframes fadeIn {
+      from {opacity:0; transform:translateY(20px);}
+      to   {opacity:1; transform:translateY(0);}
+    }
+
+    .flower{
+      width:60px;
+      height:60px;
+      background:var(--accent);
+      border-radius:50%;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      margin:0 auto 16px;
+      color:white;
+      font-size:30px;
+      box-shadow:0 15px 30px rgba(47,122,99,0.25);
+    }
+
+    h1{
+      font-family:'Playfair Display', serif;
+      font-size:36px;
+      margin:0;
+      color:var(--accent);
+    }
+
+    p{
+      color:var(--muted);
+      font-size:16px;
+      line-height:1.6;
+      margin-top:12px;
+    }
+
+    .btn{
+      display:inline-block;
+      margin-top:26px;
+      padding:12px 28px;
+      background:var(--accent);
+      color:white;
+      font-weight:700;
+      border-radius:14px;
+      text-decoration:none;
+      box-shadow:0 8px 20px rgba(47,122,99,0.2);
+    }
+
+    .order-box{
+      margin-top:20px;
+      padding:18px;
+      background:white;
+      border-radius:14px;
+      text-align:left;
+      font-size:14px;
+      box-shadow:0 8px 20px rgba(0,0,0,0.05);
+    }
+
+    .line{
+      display:flex;
+      justify-content:space-between;
+      margin:6px 0;
+      color:var(--muted);
+    }
+
+  </style>
+</head>
+<body>
+
+  <div class="wrap">
+    <div class="flower">✽</div>
+    <h1>Thank You!</h1>
+    <p>Your booking has been received.  
+       We’re excited to welcome you to a serene and transformative experience.</p>
+
+    <div id="orderBox" class="order-box" style="display:none;"></div>
+
+    <a href="ux.html" class="btn">Return Home</a>
+  </div>
+
+  <script>
+    // Load order details saved from checkout page
+    const lastOrder = JSON.parse(sessionStorage.getItem('lastOrder') || 'null');
+    const box = document.getElementById('orderBox');
+
+    if(lastOrder){
+      const {items, totals, coupon} = lastOrder;
+      box.style.display = 'block';
+
+      let html = "<h3 style='margin-top:0;color:var(--accent)'>Order Summary</h3>";
+
+      items.forEach(i => {
+        html += `
+          <div class="line">
+            <span>${i.title || i.name}</span>
+            <span>$${(i.price * (i.qty||1)).toFixed(2)}</span>
+          </div>
+        `;
+      });
+
+      html += "<hr style='margin:12px 0;border:none;height:1px;background:#eee;'>";
+
+      html += `
+        <div class="line"><strong>Subtotal</strong><span>$${totals.subtotal.toFixed(2)}</span></div>
+        <div class="line"><strong>Discount</strong><span>-$${totals.discount.toFixed(2)}</span></div>
+        <div class="line"><strong>Tax</strong><span>$${totals.taxes.toFixed(2)}</span></div>
+        <div class="line"><strong>Service</strong><span>$${totals.service.toFixed(2)}</span></div>
+        <div class="line" style="font-size:18px;font-weight:700;margin-top:10px;">
+            <strong>Total</strong>
+            <span>$${totals.total.toFixed(2)}</span>
+        </div>
+      `;
+
+      if(coupon){
+        html += `<p style="margin-top:8px;color:var(--accent);font-weight:700;">Coupon Applied: ${coupon.code}</p>`;
+      }
+
+      box.innerHTML = html;
+    }
+  </script>
+
+</body>
+</html>

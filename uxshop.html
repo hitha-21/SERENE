@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Shop Rooms — Carousel</title>
+  <style>
+    :root{--card-w:980px;--accent:#ff5959;--muted:#666}
+    *{box-sizing:border-box;font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial}
+    body{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  min-height:100vh;
+  margin:0;
+  background:linear-gradient(180deg,#e6f7ea,#dff3dc);
+}
+    .wrap{width:calc(100% - 32px);max-width:var(--card-w);background:#fff;border-radius:14px;box-shadow:0 18px 40px rgba(20,30,50,0.12);overflow:hidden;display:flex;gap:0}
+    .media{flex:1 1 56%;min-height:420px;position:relative}
+    .media .img{position:absolute;inset:0;background-size:cover;background-position:center;transition:opacity .45s ease,transform .45s ease}
+    .media .overlay{position:absolute;left:18px;bottom:18px;background:rgba(0,0,0,0.45);color:#fff;padding:8px 12px;border-radius:8px;font-weight:600}
+    .info{flex:1 1 44%;padding:34px 36px 36px}
+    h1{margin:0 0 6px;font-size:20px}
+    p.desc{margin:0 0 12px;color:var(--muted);line-height:1.45}
+    .price{font-size:20px;color:var(--accent);font-weight:700;margin:8px 0}
+    .meta{display:flex;gap:8px;margin:14px 0 22px}
+    .meta .pill{background:#f7f7f7;padding:8px 10px;border-radius:999px;font-size:13px;color:#333}
+    .actions{display:flex;gap:12px}
+    .btn{padding:12px 16px;border-radius:10px;border:0;font-weight:700;cursor:pointer}
+    .btn.primary{background:var(--accent);color:#fff}
+    .btn.ghost{background:#f2f6f8;color:#123}
+    .arrows{position:absolute;top:50%;transform:translateY(-50%);width:100%;display:flex;justify-content:space-between;pointer-events:none}
+    .arrow{pointer-events:auto;background:rgba(255,255,255,0.9);border:0;height:48px;width:48px;border-radius:10px;display:flex;align-items:center;justify-content:center;margin:6px;box-shadow:0 6px 18px rgba(20,30,50,0.08);cursor:pointer}
+    .caption{font-size:13px;color:#444;margin-top:8px}
+    /* small layout tweak */
+    @media (max-width:880px){.wrap{flex-direction:column}.media{min-height:320px}.info{padding:20px}}
+  </style>
+</head>
+<body>
+  <div class="wrap" id="card">
+    <div class="media">
+      <div class="img" id="roomImg" style="background-image:url('https://i.pinimg.com/736x/8d/9a/b9/8d9ab94d94f67c99ac09cebb6967c911.jpg')"></div>
+      <div class="overlay" id="imgOverlay">Pool View</div>
+      <div class="arrows">
+        <button class="arrow" id="prevBtn" aria-label="Previous">&#8249;</button>
+        <button class="arrow" id="nextBtn" aria-label="Next">&#8250;</button>
+      </div>
+    </div>
+    <div class="info">
+      <h1 id="roomName">Superior Double with Shared Pool</h1>
+      <p class="desc" id="roomDesc">Modern air-conditioned rooms boast pool or garden views and include access to the shared swimming pool, ideal for cooling off, socializing, or unwinding after a day of local exploration.</p>
+      <div class="price" id="roomPrice">$300</div>
+      <div class="meta">
+        <div class="pill">Pool Access</div>
+        <div class="pill">Free Wifi</div>
+        <div class="pill">Breakfast</div>
+      </div>
+      <div class="actions">
+        <button class="btn primary" id="bookBtn">BOOK NOW</button>
+        
+      </div>
+      <div class="caption">Swipe images or use arrows to preview other rooms</div>
+    </div>
+  </div>
+
+  <script>
+    // Images & room data (uses the image URLs you provided)
+    const rooms = [
+      {
+        name: 'Mountain Joy Adventure',
+        desc: 'Challenge and rejuvenate yourself over 4 days. Team treks, survival skills, scenic outdoor dinners, wilderness navigation, and mountain biking excursions with expert guides.',
+        price: 1450,
+        badge: 'Adventure',
+        img: 'https://i.pinimg.com/1200x/59/f6/e8/59f6e8b577738419f53f016138e051e3.jpg'
+      },
+      {
+        name: 'Coastal Calm Retreat',
+        desc: 'Sunrise yoga, ocean breathing exercises, and coastal walks—perfect for slowing down.Elegant suite featuring a king-size bed, sitting area, floor-to-ceiling windows with natural light, and private pool—perfect for swimming any time.',
+        price: 200,
+        badge: 'Nature',
+        img: 'https://i.pinimg.com/1200x/53/20/26/5320262580989dea37a38a0da6a98e1f.jpg'
+      },
+      {
+        name: 'Serenity Grand Villa',
+        desc: 'Detox, salt-sauna sessions, and mindful nutrition workshops to reset your body and mind.Grand villa with five bedrooms, each with a bathroom, pool surrounded by a landscaped garden—ideal for families or groups.',
+        price: 300,
+        badge: 'Spa',
+        img: 'https://i.pinimg.com/736x/18/78/48/187848a315327a7d0d9efe9dec569e83.jpg'
+      },
+      {
+        name : 'Serenity Spa Escape',
+        desc : 'Indulge in a healing sanctuary. Private suites, Ayurvedic treatments, personalized wellness plans, and chef-prepared meals. Meditation sessions, yoga classes, and daily mindfulness workshops.',
+        price : 380,
+        badge : 'Spa',
+        img : 'https://i.pinimg.com/1200x/6f/4a/7c/6f4a7cdcb6acff58f31094d2270c8a4a.jpg'
+      },
+      {
+        name : 'Rainforest Connection',
+        desc : 'Reconnect with yourself and nature during a 3-day stay. Shared cabins, daily organic meals, all-inclusive eco-tours, and mindfulness workshops. Evening sound-healing meditations under the stars.',
+        price : 220,
+        badge :'Nature',
+        img : 'https://i.pinimg.com/736x/8d/9a/b9/8d9ab94d94f67c99ac09cebb6967c911.jpg'
+      },
+    ];
+
+    let current = 0;
+    const imgEl = document.getElementById('roomImg');
+    const overlay = document.getElementById('imgOverlay');
+    const nameEl = document.getElementById('roomName');
+    const descEl = document.getElementById('roomDesc');
+    const priceEl = document.getElementById('roomPrice');
+
+    function render(i){
+      const r = rooms[i];
+      // fade effect
+      imgEl.style.opacity = 0; imgEl.style.transform = 'scale(1.02)';
+      setTimeout(()=>{
+        imgEl.style.backgroundImage = `url('${r.img}')`;
+        overlay.textContent = r.badge;
+        nameEl.textContent = r.name;
+        descEl.textContent = r.desc;
+        priceEl.textContent = '$' + r.price;
+        imgEl.style.opacity = 1; imgEl.style.transform = 'scale(1)';
+      },220);
+    }
+
+    document.getElementById('prevBtn').addEventListener('click', ()=>{ current=(current-1+rooms.length)%rooms.length; render(current); });
+    document.getElementById('nextBtn').addEventListener('click', ()=>{ current=(current+1)%rooms.length; render(current); });
+
+    // keyboard shortcuts
+    window.addEventListener('keydown', e=>{
+      if(e.key==='ArrowLeft') document.getElementById('prevBtn').click();
+      if(e.key==='ArrowRight') document.getElementById('nextBtn').click();
+    });
+
+    // touch swipe for mobile
+    let startX=0; let endX=0;
+    const media = document.querySelector('.media');
+    media.addEventListener('touchstart', e=> startX = e.touches[0].clientX );
+    media.addEventListener('touchmove', e=> endX = e.touches[0].clientX );
+    media.addEventListener('touchend', ()=>{
+      if(!startX) return;
+      const dx = endX - startX;
+      if(dx > 40) document.getElementById('prevBtn').click();
+      else if(dx < -40) document.getElementById('nextBtn').click();
+      startX=0; endX=0;
+    });
+
+    // Book button → add to cart + go to cart page
+document.getElementById('bookBtn').addEventListener('click', ()=>{
+  const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+  cart.push(rooms[current]);
+  localStorage.setItem('cart', JSON.stringify(cart));
+  
+  // Redirect
+  window.location.href = "uxcart.html";
+});
+    // initial render
+    render(0);
+  </script>
+  ...
+<!-- your shop page content -->
+
+<a href="ux.html" style="
+  position:fixed;
+  top:20px;
+  right:20px;
+  padding:12px 18px;
+  background:#2f7a63;
+  color:#fff;
+  border-radius:14px;
+  font-weight:700;
+  text-decoration:none;
+  box-shadow:0 10px 22px rgba(0,0,0,0.15);
+  z-index:999;
+">
+  ← Home
+</a>
+
+</body>
+</html>
+
+</body>
+</html>

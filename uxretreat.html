@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Retreats — Serene (Clean)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Roboto:ital,wght@0,300;0,400;0,700&display=swap" rel="stylesheet">
+  <style>
+    :root{--bg1:#e6f7ea;--bg2:#dff3dc;--accent:#2f7a63;--muted:#6b8b7a;--card-w:1100px}
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:Roboto,system-ui,Arial;color:var(--accent);background:linear-gradient(180deg,var(--bg1),var(--bg2));-webkit-font-smoothing:antialiased}
+    .page{max-width:var(--card-w);margin:28px auto;padding:26px;background:linear-gradient(180deg,rgba(255,255,255,0.65),rgba(255,255,255,0.45));border-radius:16px;box-shadow:0 30px 60px rgba(0,0,0,0.08)}
+    header{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:18px}
+    h1{margin:0;font-family:'Playfair Display', serif;font-size:28px;color:var(--accent)}
+    nav{display:flex;gap:12px;flex-wrap:wrap}
+    .nav-btn{background:transparent;border:2px solid rgba(47,122,99,0.08);padding:8px 14px;border-radius:12px;color:var(--accent);cursor:pointer;font-weight:700}
+    .nav-btn.active{background:linear-gradient(90deg,var(--accent),#4aa07f);color:#fff;border-color:transparent;box-shadow:0 8px 20px rgba(47,122,99,0.12)}
+    main{padding:6px 0}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}
+    .card{background:rgba(255,255,255,0.9);border-radius:14px;overflow:hidden;box-shadow:0 10px 30px rgba(16,28,20,0.04);display:flex;flex-direction:column;transition:transform .25s ease}
+    .card:hover{transform:translateY(-8px)}
+    .thumb{height:160px;background-size:cover;background-position:center}
+    .card-body{padding:12px 14px;flex:1;display:flex;flex-direction:column}
+    .title{margin:8px 0 4px;font-size:18px;font-weight:800;color:#164b3a}
+    .desc{margin:0;color:var(--muted);font-size:14px;line-height:1.5}
+    .meta{display:flex;align-items:center;gap:8px;margin-top:12px}
+    .pill{background:#f3faf4;border-radius:999px;padding:6px 10px;font-weight:700;color:var(--accent);font-size:13px;border:1px solid rgba(47,122,99,0.06)}
+    .price{font-weight:900;color:var(--accent);margin-left:auto}
+    .searchRow{display:flex;gap:12px;margin-bottom:18px;align-items:center}
+    .search{flex:1;padding:10px 12px;border-radius:10px;border:1px solid rgba(47,122,99,0.08)}
+    .sort{padding:10px 12px;border-radius:10px;border:1px solid rgba(47,122,99,0.08);background:#fff}
+    .info{max-width:760px;margin:18px auto 0;color:var(--muted);text-align:center;line-height:1.6}
+    @media (max-width:880px){.grid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}.thumb{height:140px}}
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <h1>Explore Our Wellness Retreats</h1>
+      <nav aria-label="Retreat categories">
+        <button class="nav-btn active" data-filter="all" onclick="filterRetreat('all')">All</button>
+        <button class="nav-btn" data-filter="nature" onclick="filterRetreat('nature')">Nature</button>
+        <button class="nav-btn" data-filter="spa" onclick="filterRetreat('spa')">Spa</button>
+        <button class="nav-btn" data-filter="adventure" onclick="filterRetreat('adventure')">Adventure</button>
+      </nav>
+    </header>
+
+    <!-- Back to Home Button -->
+    <div style="margin-bottom:18px;">
+      <a href="ux.html" style="text-decoration:none;">
+        <button style="padding:10px 16px;border-radius:10px;border:0;font-weight:700;background:var(--accent);color:#fff;cursor:pointer;">
+          ← Back Home
+        </button>
+      </a>
+    </div>
+
+    <div class="searchRow">
+      <input id="search" class="search" placeholder="Search retreats... (title or description)" />
+      <select id="sort" class="sort" aria-label="Sort retreats">
+        <option value="featured">Featured</option>
+        <option value="price-asc">Price: Low → High</option>
+        <option value="price-desc">Price: High → Low</option>
+      </select>
+    </div>
+
+    <main>
+      <section id="retreat-list" class="grid" aria-live="polite"></section>
+    </main>
+
+    <div class="info">Embrace self discovery and connection at Serene. Below are clear descriptions and details—no booking buttons. Use filters and search to explore.</div>
+  </div>
+
+  <script>
+    const data = [
+      {id:'r1',title:'Rainforest Connection',desc:'Reconnect with yourself and nature during a 3-day stay. Shared cabins, daily organic meals, all-inclusive eco-tours, and mindfulness workshops. Evening sound-healing meditations under the stars.',price:220,category:'nature',img:'https://i.pinimg.com/736x/8d/9a/b9/8d9ab94d94f67c99ac09cebb6967c911.jpg'},
+      {id:'r2',title:'Serenity Spa Escape',desc:'Indulge in a healing sanctuary. Private suites, Ayurvedic treatments, personalized wellness plans, and chef-prepared meals. Meditation sessions, yoga classes, and daily mindfulness workshops.',price:380,category:'spa',img:'https://i.pinimg.com/1200x/6f/4a/7c/6f4a7cdcb6acff58f31094d2270c8a4a.jpg'},
+      {id:'r3',title:'Mountain Joy Adventure',desc:'Challenge and rejuvenate yourself over 4 days. Team treks, survival skills, scenic outdoor dinners, wilderness navigation, and mountain biking excursions with expert guides.',price:1450,category:'adventure',img:'https://i.pinimg.com/1200x/59/f6/e8/59f6e8b577738419f53f016138e051e3.jpg'},
+      {id:'r4',title:'Coastal Calm Retreat',desc:'Sunrise yoga, ocean breathing exercises, and coastal walks—perfect for slowing down..Elegant suite featuring a king-size bed, sitting area, floor-to-ceiling windows with natural light, and private pool—perfect for swimming any time.',price:200,category:'nature',img:'https://i.pinimg.com/1200x/53/20/26/5320262580989dea37a38a0da6a98e1f.jpg'},
+      {id:'r5',title:'Serenity Grand Villa',desc:'Detox, salt-sauna sessions, and mindful nutrition workshops to reset your body and mind.Grand villa with five bedrooms, each with a bathroom, pool surrounded by a landscaped garden—ideal for families or groups.',price:300,category:'spa',img:'https://i.pinimg.com/736x/18/78/48/187848a315327a7d0d9efe9dec569e83.jpg'}
+    ];
+
+    const listEl = document.getElementById('retreat-list');
+
+    function escapeHtml(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+
+    function createCard(item){
+      const el = document.createElement('article');
+      el.className = 'card';
+      el.dataset.category = item.category;
+      el.innerHTML = `
+        <div class="thumb" style="background-image:url('${item.img}')" role="img" aria-label="${escapeHtml(item.title)}"></div>
+        <div class="card-body">
+          <div class="title">${escapeHtml(item.title)}</div>
+          <div class="desc">${escapeHtml(item.desc)}</div>
+          <div class="meta"><div class="pill">${escapeHtml(item.category.toUpperCase())}</div><div class="price">$${item.price}</div></div>
+        </div>
+      `;
+      return el;
+    }
+
+    function render(items){
+      listEl.innerHTML = '';
+      if(!items.length){ listEl.innerHTML = '<div style="grid-column:1/-1;padding:24px;text-align:center;color:var(--muted)">No retreats found.</div>'; return; }
+      items.forEach(it => listEl.appendChild(createCard(it)));
+    }
+
+    // initial render
+    render(data);
+
+    // filtering
+    function filterRetreat(cat){
+      document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active', b.dataset.filter===cat));
+      applyControls(cat, document.getElementById('search').value, document.getElementById('sort').value);
+    }
+
+    document.getElementById('search').addEventListener('input', (e)=> {
+      applyControls(document.querySelector('.nav-btn.active').dataset.filter, e.target.value, document.getElementById('sort').value);
+    });
+
+    document.getElementById('sort').addEventListener('change', (e)=>{
+      applyControls(document.querySelector('.nav-btn.active').dataset.filter, document.getElementById('search').value, e.target.value);
+    });
+
+    function applyControls(category='all', q='', sort='featured'){
+      q = (q||'').trim().toLowerCase();
+      let items = data.filter(d => category==='all' ? true : d.category===category);
+      if(q) items = items.filter(d => (d.title + ' ' + d.desc).toLowerCase().includes(q));
+      if(sort==='price-asc') items.sort((a,b)=>a.price-b.price);
+      if(sort==='price-desc') items.sort((a,b)=>b.price-a.price);
+      render(items);
+    }
+
+    // optional: keyboard shortcuts
+    window.addEventListener('keydown', (e)=>{ if(e.key==='/' ){ e.preventDefault(); document.getElementById('search').focus(); } });
+  </script>
+</body>
+</html>
